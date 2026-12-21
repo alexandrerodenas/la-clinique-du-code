@@ -57,6 +57,11 @@ in [`core/clinic-principles.md`](core/clinic-principles.md).
 | `/security-checkup [path… \| branch:<name>]` | The Immunologist reviews a change for reachable threats. |
 | `/intensive-care [path… \| branch:<name>]` | Checkup → Surgeon → checkup, **only** on actionable 🔴/🟠 findings, until none remain (stops on failure or lack of progress; 10-pass safety cap). |
 
+In Claude Code, type the full name, for example
+`/la-clinique-du-code:checkup`: the short `/checkup` is taken by Claude Code
+itself, where it is an alias of `/doctor`. You can also ask in words ("run a
+Clinic checkup on src/billing").
+
 The Radiologist and the Nutritionist are consulted by name ("ask the
 radiologist for this repo's zone of pain", "have the nutritionist look at
 `src/billing`"). With no argument, commands examine the current session's
@@ -104,10 +109,10 @@ Details, options (`--dry-run`, `--uninstall`) and the install-by-agent prompt:
 ```text
 core/        the portable Clinic — the only place to edit
   clinic-principles.md   shared contract (rules, severity, finding format)
-  protocols/             8 skills: 6 practitioners + checkup + intensive-care
+  protocols/             9 skills: 6 practitioners + 3 orchestrations (the commands)
   agents/                6 practitioner personas with their access level
   tools/                 zone-of-pain analyzer (Node, no dependency)
-plugin/      generated Claude Code / Agent Plugins package (+ hand-written commands)
+plugin/      generated Claude Code / Agent Plugins package
 adapters/    OpenCode and Copilot integrations (agents generated, commands hand-written)
 scripts/     build.mjs (generate + --check) · install.mjs (cross-platform installer)
 tests/       structure, installer and analyzer tests — run with `npm test`

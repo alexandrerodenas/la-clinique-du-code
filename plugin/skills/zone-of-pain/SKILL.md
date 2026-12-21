@@ -16,10 +16,11 @@ The analyzer `zone-of-pain-analyzer.js` sits next to this skill file. Run it
 from anywhere inside the repository to x-ray:
 
 ```bash
-node <skill-dir>/zone-of-pain-analyzer.js --since "12 months ago"
+node "${CLAUDE_SKILL_DIR}/zone-of-pain-analyzer.js" --since "12 months ago"
 ```
 
-If you do not know the skill directory, locate the script:
+Claude Code fills in `${CLAUDE_SKILL_DIR}`. If you still see the variable, use
+this skill's own folder, or locate the script:
 `find ~/.claude ~/.config/opencode ~/.copilot .github .claude -name zone-of-pain-analyzer.js 2>/dev/null | head -1`.
 
 Options: `--since <date>` (recent history matters most; drop it for a young

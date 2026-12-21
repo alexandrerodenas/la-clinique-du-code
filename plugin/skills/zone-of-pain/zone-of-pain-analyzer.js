@@ -19,7 +19,7 @@ const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const VERSION = "4.0.0";
+const VERSION = "4.1.0";
 
 // ──────────────────────────────────────────────────────────────
 // Configuration
@@ -339,6 +339,26 @@ function classRefs(content, owners) {
 }
 
 // ──────────────────────────────────────────────────────────────
+// JVM: classes of one package use each other without an import
+// ──────────────────────────────────────────────────────────────
+
+/** Maps each folder to its JVM files, keyed by the class each file is named after. */
+function jvmPackageOwners(files) {
+  const byDir = new Map();
+  for (const file of files) {
+    if (langForFile(file) !== "jvm") continue;
+    const dir = path.posix.dirname(file);
+    if (!byDir.has(dir)) byDir.set(dir, new Map());
+    byDir.get(dir).set(path.posix.basename(stripExtension(file)), file);
+  }
+  return byDir;
+}
+
+function stripCStyleComments(content) {
+  return content.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/.*$/gm, "");
+}
+
+// ──────────────────────────────────────────────────────────────
 // Git
 // ──────────────────────────────────────────────────────────────
 
@@ -352,7 +372,8 @@ function git(args, cwd) {
 }
 
 function readCommits(root, since) {
-  const args = ["log", "--no-merges", "--no-renames", "--format=%x00%H", "--name-only"];
+  // Without core.quotePath=false, git escapes non-ASCII paths ("caf\\303\\251.js").
+  const args = ["-c", "core.quotePath=false", "log", "--no-merges", "--no-renames", "--format=%x00%H", "--name-only"];
   if (since) args.push(`--since=${since}`);
   args.push("HEAD", "--");
   const raw = git(args, root);
@@ -409,6 +430,7 @@ function analyze(options) {
   // 2. Coupling — number of distinct files importing each file
   const index = buildIndex(sourceFiles);
   const classOwners = gdscriptClassOwners(root, sourceFiles);
+  const packageOwners = jvmPackageOwners(sourceFiles);
   const importers = new Map(sourceFiles.map((f) => [f, new Set()]));
   let importCount = 0;
   let resolvedCount = 0;
@@ -420,13 +442,16 @@ function analyze(options) {
       continue;
     }
     const lang = langForFile(file);
-    if (lang === "gdscript") {
-      for (const target of classRefs(content, classOwners)) {
-        if (target === file) continue;
-        importCount++;
-        resolvedCount++;
-        importers.get(target).add(file);
-      }
+    // Dependencies the language expresses without an import statement.
+    const implicitRefs =
+      lang === "gdscript" ? classRefs(content, classOwners)
+      : lang === "jvm" ? classRefs(stripCStyleComments(content), packageOwners.get(path.posix.dirname(file)))
+      : [];
+    for (const target of implicitRefs) {
+      if (target === file) continue;
+      importCount++;
+      resolvedCount++;
+      importers.get(target).add(file);
     }
     for (const imp of extractImports(content, lang)) {
       importCount++;

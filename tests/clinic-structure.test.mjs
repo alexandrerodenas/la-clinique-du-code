@@ -53,7 +53,6 @@ test("every practitioner points to an existing skill and a known access level", 
 test("commands and prompts only reference skills and agents that exist", () => {
   const names = new Set([...protocols, ...agents.map((a) => a.name), "checkup", "intensive-care", "security-checkup"]);
   const files = [
-    ...list("plugin", "commands").map((f) => ["plugin", "commands", f]),
     ...list("adapters", "opencode", "commands").map((f) => ["adapters", "opencode", "commands", f]),
     ...list("adapters", "copilot", "prompts").map((f) => ["adapters", "copilot", "prompts", f]),
     ["adapters", "copilot", "agents", "checkup.agent.md"],
@@ -75,12 +74,17 @@ test("commands and prompts only reference skills and agents that exist", () => {
 
 test("every adapter exposes the same commands", () => {
   const base = (f) => f.replace(/\.(prompt\.)?md$/, "");
-  const claude = list("plugin", "commands").map(base).sort();
+  const claude = ["checkup", "intensive-care", "security-checkup"];
+  for (const name of claude) assert.ok(protocols.includes(name), `missing orchestration skill ${name}`);
   assert.deepEqual(list("adapters", "opencode", "commands").map(base).sort(), claude);
   assert.deepEqual(list("adapters", "copilot", "prompts").map(base).sort(), claude);
   const extension = read("adapters", "copilot", "extensions", "la-clinique-du-code", "extension.mjs");
   for (const name of claude) assert.ok(extension.includes(`command("${name}"`), `Copilot extension misses /${name}`);
   for (const agent of agents) assert.ok(extension.includes(`practitioner("${agent.name}"`), `Copilot extension misses ${agent.name}`);
+});
+
+test("no Claude Code command hides the skill of the same name", () => {
+  assert.equal(fs.existsSync(path.join(root, "plugin", "commands")), false, "skills are the commands: a same-named command replaces the skill");
 });
 
 test("plugin manifests agree on name and version", () => {
@@ -89,8 +93,27 @@ test("plugin manifests agree on name and version", () => {
   const marketplace = JSON.parse(read(".claude-plugin", "marketplace.json"));
   assert.equal(claude.name, agentPlugins.name);
   assert.equal(claude.version, agentPlugins.version);
+  assert.equal(claude.version, JSON.parse(read("package.json")).version);
+  const [, latest] = read("CHANGELOG.md").match(/^## (.+)$/m);
+  assert.equal(latest, claude.version, "plugin users only get changes when the version changes: no Unreleased section");
+  assert.equal(marketplace.plugins[0].version, undefined, "the plugin manifest is the only source of the version");
   assert.equal(marketplace.plugins[0].name, claude.name);
   assert.equal(marketplace.plugins[0].source, "./plugin");
+});
+
+test("the installer removes retired Clinic commands but keeps a user's own", () => {
+  const dest = fs.mkdtempSync(path.join(os.tmpdir(), "clinic-retired-"));
+  const command = (name) => path.join(dest, "commands", `${name}.md`);
+  try {
+    fs.mkdirSync(path.join(dest, "commands"));
+    fs.writeFileSync(command("checkup"), "# 🏥 Code Clinic checkup\n");
+    fs.writeFileSync(command("intensive-care"), "my own command\n");
+    install(["claude", "--dest", dest], () => {});
+    assert.equal(fs.existsSync(command("checkup")), false);
+    assert.equal(fs.readFileSync(command("intensive-care"), "utf8"), "my own command\n");
+  } finally {
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
 });
 
 test("the installer is idempotent, preserves user files and uninstalls cleanly", () => {

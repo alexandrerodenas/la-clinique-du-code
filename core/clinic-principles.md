@@ -19,9 +19,9 @@ repeated where they matter; when you change one here, change it there too.
 | 🦠 Immunologist | `immunologist` | plan | `X1`, `X2`… | What can an attacker actually reach? |
 | 🩺 Surgeon | `surgeon` | build | — | Executes an approved prescription, nothing more. |
 
-Two orchestration protocols tie them together: `checkup` (Therapist +
-Diagnostician in parallel, one report) and `intensive-care` (checkup →
-Surgeon → checkup, until no 🔴/🟠 finding remains).
+Three orchestration protocols call them: `checkup` (Therapist + Diagnostician
+in parallel, one report), `security-checkup` (Immunologist) and
+`intensive-care` (checkup → Surgeon → checkup, until no 🔴/🟠 finding remains).
 
 ## Rules
 
@@ -51,6 +51,14 @@ Surgeon → checkup, until no 🔴/🟠 finding remains).
     findings**, stops as soon as none remain, stops on failure, refusal or lack
     of progress, and treats 10 passes as a safety cap, not a target.
 
+11. **Practitioners report, the orchestrator filters.** A practitioner reports
+    every finding that matches a severity level, with its confidence, and never
+    cuts the list to a quota. Recent models apply "report only what matters"
+    literally and stay silent on real defects. The checkup rereads the 🔴 and
+    low-confidence findings before they reach the user.
+12. **Reports are in the user's language.** IDs, severity labels and paths stay
+    as they are.
+
 ## Severity scale
 
 | Level | Meaning | Who acts |
@@ -75,7 +83,7 @@ any of them:
 **What**: one sentence.
 **Impact**: what goes wrong if nothing changes.
 **Fix**: the recommended change, in words.
-**Trade-off**: cost S|M|L · risk low|med|high · benefit <one line>
+**Trade-off**: cost S|M|L · risk low|med|high · benefit <one line> · confidence high|med|low
 ```
 
 Practitioners add domain fields (`Root cause` for the Therapist, `Actual use`

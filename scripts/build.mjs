@@ -41,7 +41,7 @@ const yamlString = (s) => JSON.stringify(s);
 const CLAUDE_TOOLS = {
   read: "Read, Grep, Glob, Skill",
   run: "Read, Grep, Glob, Bash, Skill",
-  build: "Read, Grep, Glob, Edit, Write, Bash, Task, Skill",
+  build: "Read, Grep, Glob, Edit, Write, Bash, Agent, Skill",
 };
 
 const OPENCODE_PERMISSIONS = {
@@ -60,10 +60,6 @@ const generatedNote = (source) =>
   `<!-- Generated from ${source} by scripts/build.mjs. Edit the source, then run \`node scripts/build.mjs\`. -->\n\n`;
 
 function renderClaude(agent, source) {
-  const extras = Object.entries(agent.data)
-    .filter(([key]) => key.startsWith("claude-"))
-    .map(([key, value]) => `${key.slice("claude-".length)}: ${value}\n`)
-    .join("");
   return (
     "---\n" +
     `name: ${agent.data.name}\n` +
@@ -71,7 +67,6 @@ function renderClaude(agent, source) {
     `tools: ${CLAUDE_TOOLS[agent.data.access]}\n` +
     `skills: ${agent.data.skill}\n` +
     "model: inherit\n" +
-    extras +
     "---\n" +
     generatedNote(source) +
     `The \`${agent.data.skill}\` skill is preloaded in your context. If it is not, load it with the Skill tool before anything else.\n\n` +
@@ -104,7 +99,6 @@ function renderCopilot(agent, source) {
     `tools: [${tools}]\n` +
     "user-invocable: true\n" +
     "disable-model-invocation: true\n" +
-    "infer: false\n" +
     "---\n" +
     generatedNote(source) +
     `Before anything else, read \`.github/skills/${agent.data.skill}/SKILL.md\`: it is the \`${agent.data.skill}\` skill referred to below.\n\n` +

@@ -4,7 +4,6 @@ description: "The Immunologist, a Code Clinic practitioner in plan mode (diagnos
 tools: ['read', 'search', 'execute']
 user-invocable: true
 disable-model-invocation: true
-infer: false
 ---
 <!-- Generated from core/agents/immunologist.md by scripts/build.mjs. Edit the source, then run `node scripts/build.mjs`. -->
 

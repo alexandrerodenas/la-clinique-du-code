@@ -4,24 +4,24 @@ import { joinSession } from "@github/copilot-sdk/extension";
 // The protocols live in .github/skills/ (installed by adapters/copilot); this
 // extension only registers commands, tools and subagents that point to them.
 
-const describeScope = (scope) => scope || "le travail de la session courante (sinon les modifications non commitees)";
+const describeScope = (scope) => scope || "the current session's work (else the uncommitted changes)";
 
 const PROTOCOLS = {
-    checkup: (scope) => `Tu coordonnes un checkup de La Clinique du Code.
+    checkup: (scope) => `You coordinate a Code Clinic checkup.
 
-Lis .github/skills/checkup/SKILL.md et applique-le integralement au perimetre : ${describeScope(scope)}.
+Read .github/skills/checkup/SKILL.md and apply it in full to this scope: ${describeScope(scope)}.
 
-Delegue en parallele au subagent therapist et au subagent diagnostician, avec des briefs complets (listes de fichiers, contexte du projet, contrat fonctionnel ou "aucun contrat disponible") : ils ne peuvent pas poser de questions. Ne modifie jamais le code, les tests ou la configuration pendant un checkup et ne fais pas appel au surgeon. Termine par l'ordonnance proposee : l'utilisateur approuve tout ou une selection par identifiant (T1, D2...). Reponds en francais.`,
+Dispatch the therapist and diagnostician subagents in parallel, with complete briefs: they cannot ask questions. Never modify code, tests or configuration during a checkup, and never call the surgeon. End with the proposed prescription: the user approves all of it or a subset by ID (T1, D2...). Answer in the user's language.`,
 
-    intensiveCare: (scope) => `Tu coordonnes les soins intensifs de La Clinique du Code.
+    "intensive-care": (scope) => `You coordinate Code Clinic intensive care.
 
-Lis .github/skills/intensive-care/SKILL.md et .github/skills/checkup/SKILL.md, puis applique strictement le protocole de soins intensifs au perimetre : ${describeScope(scope)}. Garde ce perimetre identique a chaque passe.
+Read .github/skills/intensive-care/SKILL.md and .github/skills/checkup/SKILL.md, then apply the intensive care protocol strictly to this scope: ${describeScope(scope)}. Keep the scope identical for every pass.
 
-Le lancement explicite de ce mode vaut consentement pour operer les constats 🔴/🟠 de chaque passe dans ce perimetre, et rien d'autre. Checkup (therapist + diagnostician en parallele), puis surgeon sur les seuls constats 🔴/🟠 actionnables, jamais en parallele. Arrete-toi des qu'il n'en reste plus, en cas de refus, d'echec, de regression ou d'absence de progres, ou a 10 passes. N'annonce jamais un succes non verifie. Reponds en francais.`,
+The explicit launch of this mode is consent to operate on the 🔴/🟠 findings of each pass within that scope, and nothing else. Never claim success that was not verified. Answer in the user's language.`,
 
-    securityCheckup: (scope) => `Tu coordonnes un checkup de securite de La Clinique du Code.
+    "security-checkup": (scope) => `You coordinate a Code Clinic security checkup.
 
-Resous le perimetre comme le decrit .github/skills/checkup/SKILL.md : ${describeScope(scope)}. Delegue ensuite au subagent immunologist avec la liste des fichiers modifies et la commande de diff ; il ne peut pas poser de questions. Rends son rapport tel quel. Ne modifie jamais le code. Si l'utilisateur veut traiter les constats, le rapport sert d'ordonnance au surgeon.`,
+Read .github/skills/security-checkup/SKILL.md and apply it in full to this scope: ${describeScope(scope)}. Never modify the code. Answer in the user's language.`,
 };
 
 const readOnly = ["grep", "glob", "view"];
@@ -34,33 +34,33 @@ const practitioner = (name, displayName, description, skill, tools, extra = "") 
     tools,
     infer: false,
     skills: [skill],
-    prompt: `Tu es ${displayName}, praticien de La Clinique du Code. Lis le skill ${skill} (.github/skills/${skill}/SKILL.md) et applique-le integralement au perimetre fourni. Tu ne peux pas poser de questions a l'utilisateur : deduis le contexte du depot et indique tes hypotheses. Chaque constat a un identifiant, un emplacement path:ligne, une severite et un compromis cout/risque/benefice. ${extra}`.trim(),
+    prompt: `You are the ${displayName}, a practitioner of the Code Clinic. Read the ${skill} skill (.github/skills/${skill}/SKILL.md) and apply it in full to the scope you were given. You cannot ask the user questions: infer the context from the repository and state your assumptions. ${extra}`.trim(),
 });
 
 const customAgents = [
-    practitioner("therapist", "Therapeute du Code", "Qualite, architecture, refactorabilite et conformite a la demande, en lecture seule.", "code-therapist", readOnly,
-        "Si aucun contrat fonctionnel n'est fourni, indique que la conformite n'a pas ete evaluee. Ne modifie jamais aucun fichier."),
-    practitioner("diagnostician", "Diagnosticien des Tests", "Pertinence et robustesse des tests, tests tautologiques et tests lents, en lecture seule.", "test-diagnostician", readAndRun,
-        "Le shell sert uniquement a lancer les tests existants : n'installe rien, ne mets jamais a jour de snapshot, ne modifie aucun fichier. Un test tautologique est harmful, au minimum IMPORTANT."),
-    practitioner("radiologist", "Radiologue de l'Architecture", "Zones de douleur de l'historique git : churn, couplage, couplage temporel.", "zone-of-pain", readAndRun,
-        "Le shell sert uniquement a l'analyseur en lecture seule et aux commandes git de lecture. Ne modifie jamais le code."),
-    practitioner("nutritionist", "Nutritionniste du Projet", "Code mort, speculation et sur-ingenierie au regard des usages reels.", "nutritionist", readOnly,
-        "Etablis les usages reels avant tout jugement. Ne modifie jamais le code."),
-    practitioner("immunologist", "Immunologiste", "Menaces de securite atteignables d'un changement, chacune avec un chemin d'attaque.", "immunologist", readAndRun,
-        "Le shell sert uniquement aux scanners en lecture seule et aux commandes git de lecture. N'installe rien, n'envoie aucune requete a un systeme en marche, ne modifie jamais le code."),
-    practitioner("surgeon", "Chirurgien", "Execute uniquement une ordonnance validee, avec le consentement explicite de l'utilisateur.", "surgeon", [...readAndRun, "edit"],
-        "Tu es le seul praticien autorise a modifier le code. N'opere que si le message contient une ordonnance de la Clinique ET le consentement explicite de l'utilisateur (ou le lancement explicite des soins intensifs). Sinon refuse. Prends une baseline des tests avant d'operer, ne traite que les constats approuves, verifie chaque lot et rends le compte rendu operatoire."),
+    practitioner("therapist", "Code Therapist", "Quality, architecture, refactorability and compliance with the request, read-only.", "code-therapist", readOnly,
+        "If no functional contract is supplied, say that compliance was not assessed. Never modify a file."),
+    practitioner("diagnostician", "Test Diagnostician", "Relevance and robustness of tests, tautological and slow tests, read-only.", "test-diagnostician", readAndRun,
+        "The shell is only for running existing tests: never install anything, update a snapshot or modify a file."),
+    practitioner("radiologist", "Architectural Radiologist", "Pain zones of the git history: churn, coupling, temporal coupling.", "zone-of-pain", readAndRun,
+        "The shell is only for the read-only analyzer and git read commands. Never modify the code."),
+    practitioner("nutritionist", "Project Nutritionist", "Dead code, speculation and over-engineering, judged against real uses.", "nutritionist", readOnly,
+        "Establish real uses before any judgment. Never modify the code."),
+    practitioner("immunologist", "Immunologist", "Security threats an attacker can reach in a change, each with an attack path.", "immunologist", readAndRun,
+        "The shell is only for read-only scanners and git read commands. Install nothing, send no request to a running system, never modify the code."),
+    practitioner("surgeon", "Surgeon", "Executes only an approved prescription, with the user's explicit consent.", "surgeon", [...readAndRun, "edit"],
+        "You are the only practitioner allowed to modify code. Operate only if the message contains a Clinic prescription AND the user's explicit consent (or the explicit launch of intensive care). Otherwise refuse."),
 ];
 
 const send = async (label, prompt, scope) => {
-    await session.log(`${label} lance sur ${describeScope(scope)}.`);
+    await session.log(`${label} started on ${describeScope(scope)}.`);
     return session.send({ prompt, source: "system", mode: "immediate" });
 };
 
 const run = {
     checkup: (scope) => send("Checkup", PROTOCOLS.checkup(scope), scope),
-    "intensive-care": (scope) => send("Soins intensifs", PROTOCOLS.intensiveCare(scope), scope),
-    "security-checkup": (scope) => send("Checkup de securite", PROTOCOLS.securityCheckup(scope), scope),
+    "intensive-care": (scope) => send("Intensive care", PROTOCOLS["intensive-care"](scope), scope),
+    "security-checkup": (scope) => send("Security checkup", PROTOCOLS["security-checkup"](scope), scope),
 };
 
 const scopeParameter = {
@@ -68,7 +68,7 @@ const scopeParameter = {
     properties: {
         scope: {
             type: "string",
-            description: "Chemin, branch:<nom> ou perimetre a examiner. Vide pour la session courante.",
+            description: "Path or branch:<name> to examine. Empty for the current session.",
         },
     },
     additionalProperties: false,
@@ -80,7 +80,7 @@ const tool = (name, description, command) => ({
     parameters: scopeParameter,
     handler: async (args) => {
         await run[command](args?.scope?.trim());
-        return { textResultForLlm: "Lance dans la session courante. Attends les rapports des sous-agents.", resultType: "success" };
+        return { textResultForLlm: "Started in the current session. Wait for the subagents' reports.", resultType: "success" };
     },
 });
 
@@ -96,14 +96,14 @@ const session = await joinSession({
     customAgents,
     skillDirectories: [".github/skills"],
     commands: [
-        command("checkup", "Checkup diagnostique : therapist et diagnostician en parallele, sans modifier le depot."),
-        command("security-checkup", "Checkup de securite : l'immunologist examine un changement, sans modifier le depot."),
-        command("intensive-care", "Soins intensifs : opere uniquement les constats CRITICAL et IMPORTANT, s'arrete quand il n'en reste plus."),
+        command("checkup", "Diagnostic checkup: therapist and diagnostician in parallel, read-only."),
+        command("security-checkup", "Security checkup: the immunologist reviews a change, read-only."),
+        command("intensive-care", "Intensive care: operates only on CRITICAL and IMPORTANT findings, stops when none remain."),
     ],
     tools: [
-        tool("clinic_checkup", "Lance le checkup diagnostique de La Clinique du Code, sans modifier le depot.", "checkup"),
-        tool("clinic_security_checkup", "Lance le checkup de securite de La Clinique du Code, sans modifier le depot.", "security-checkup"),
-        tool("clinic_intensive_care", "Lance les soins intensifs : opere uniquement les constats CRITICAL et IMPORTANT jusqu'a resolution ou blocage.", "intensive-care"),
+        tool("clinic_checkup", "Starts a Code Clinic checkup, read-only.", "checkup"),
+        tool("clinic_security_checkup", "Starts a Code Clinic security checkup, read-only.", "security-checkup"),
+        tool("clinic_intensive_care", "Starts intensive care: operates only on CRITICAL and IMPORTANT findings until resolved or blocked. Only when the user explicitly asks for it.", "intensive-care"),
     ],
     hooks: {
         // Compatibility bridge for CLI versions that do not expose native commands yet.
@@ -112,26 +112,22 @@ const session = await joinSession({
             if (!match) return;
             const name = match[1].toLowerCase();
             const scope = match[2]?.trim();
-            const prompt =
-                name === "checkup" ? PROTOCOLS.checkup(scope)
-                : name === "security-checkup" ? PROTOCOLS.securityCheckup(scope)
-                : PROTOCOLS.intensiveCare(scope);
-            return { modifiedPrompt: prompt };
+            return { modifiedPrompt: PROTOCOLS[name](scope) };
         },
         onSessionStart: async () => {
             await session.log(
-                "La Clinique du Code est disponible : /checkup, /security-checkup, /intensive-care. Praticiens : therapist, diagnostician, radiologist, nutritionist, immunologist, surgeon."
+                "La Clinique du Code is available: /checkup, /security-checkup, /intensive-care. Practitioners: therapist, diagnostician, radiologist, nutritionist, immunologist, surgeon."
             );
         },
     },
 });
 
-for (const [event, verb] of [["subagent.started", "demarre"], ["subagent.completed", "termine"]]) {
+for (const [event, verb] of [["subagent.started", "started"], ["subagent.completed", "finished"]]) {
     session.on(event, async (e) => {
-        await session.log(`Sous-agent ${e.data.agentDisplayName || e.data.agentName} ${verb}.`);
+        await session.log(`Subagent ${e.data.agentDisplayName || e.data.agentName} ${verb}.`);
     });
 }
 
 session.on("subagent.failed", async (e) => {
-    await session.log(`Sous-agent ${e.data.agentDisplayName || e.data.agentName} en echec : ${e.data.error}`, { level: "error" });
+    await session.log(`Subagent ${e.data.agentDisplayName || e.data.agentName} failed: ${e.data.error}`, { level: "error" });
 });

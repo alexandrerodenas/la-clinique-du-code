@@ -4,7 +4,6 @@ description: "The Test Diagnostician, a Code Clinic practitioner in plan mode (d
 tools: ['read', 'search', 'execute']
 user-invocable: true
 disable-model-invocation: true
-infer: false
 ---
 <!-- Generated from core/agents/diagnostician.md by scripts/build.mjs. Edit the source, then run `node scripts/build.mjs`. -->
 

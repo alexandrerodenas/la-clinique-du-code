@@ -4,4 +4,4 @@ agent: security-checkup
 ---
 
 Run a Code Clinic security checkup on `${input:scope:path, branch:<name>, or empty for the uncommitted changes}`.
-Apply `.github/skills/immunologist/SKILL.md`; never modify the code.
+Apply `.github/skills/security-checkup/SKILL.md`; never modify the code.

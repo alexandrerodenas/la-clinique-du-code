@@ -45,8 +45,8 @@ function plan(target, options) {
       files: [
         ...tree(from("plugin", "skills"), path.join(dest, "skills")),
         ...tree(from("plugin", "agents"), path.join(dest, "agents")),
-        ...tree(from("plugin", "commands"), path.join(dest, "commands")),
       ],
+      retired: ["checkup", "intensive-care", "security-checkup", "soins-intensifs"].map((name) => path.join(dest, "commands", `${name}.md`)),
       after: ["Restart Claude Code. Tip: the plugin install keeps the Clinic up to date with `claude plugin update`."],
     };
   }
@@ -60,6 +60,7 @@ function plan(target, options) {
         ...tree(from("adapters", "opencode", "agents"), path.join(dest, "agent")),
         ...tree(from("adapters", "opencode", "commands"), path.join(dest, "commands")),
       ],
+      retired: [path.join(dest, "commands", "soins-intensifs.md")],
       after: [
         "Restart OpenCode.",
         `Optional: add ${path.relative(process.cwd(), from("adapters", "opencode", "templates", "AGENTS.md.clinic"))} to your AGENTS.md so the assistant can suggest a checkup.`,
@@ -81,6 +82,7 @@ function plan(target, options) {
         ...tree(from("adapters", "copilot", "prompts"), path.join(github, "prompts")),
         ...tree(from("adapters", "copilot", "extensions"), path.join(github, "extensions")),
       ],
+      retired: [path.join(github, "prompts", "soins-intensifs.prompt.md")],
       blocks: [{ source: from("adapters", "copilot", "templates", "copilot-instructions.md"), target: path.join(github, "copilot-instructions.md") }],
       after: ["Reload VS Code or restart the Copilot application. Commit the .github/ files to share the Clinic with your team."],
     };
@@ -107,6 +109,12 @@ function removeBlock(existing) {
   return (existing.slice(0, start) + existing.slice(end + BLOCK_END.length)).replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
+/** A file shipped by an earlier version, unless the user replaced it with their own. */
+function isRetiredClinicFile(file) {
+  const content = readOrNull(file);
+  return content !== null && /Code Clinic|Clinique du Code/.test(content);
+}
+
 function readOrNull(file) {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
 }
@@ -127,7 +135,7 @@ export function run(argv, log = console.log) {
     throw new Error("Usage: node scripts/install.mjs <claude|opencode|copilot> [--dest <dir>|--project <dir>] [--dry-run] [--uninstall]");
   }
 
-  const { dest, files, blocks = [], after } = plan(target, options);
+  const { dest, files, retired, blocks = [], after } = plan(target, options);
   const verb = options.uninstall ? "Uninstalling" : "Installing";
   log(`🏥 La Clinique du Code — ${verb} the ${target} adapter in ${dest}${options.dryRun ? " (dry run)" : ""}`);
 
@@ -150,6 +158,12 @@ export function run(argv, log = console.log) {
     changed++;
   }
 
+  for (const file of retired.filter(isRetiredClinicFile)) {
+    log(`  - ${file} (no longer shipped)`);
+    if (!options.dryRun) fs.rmSync(file);
+    changed++;
+  }
+
   for (const { source, target: file } of blocks) {
     const current = readOrNull(file);
     const next = options.uninstall ? (current === null ? null : removeBlock(current)) : mergeBlock(current, fs.readFileSync(source, "utf8"));
@@ -167,7 +181,7 @@ export function run(argv, log = console.log) {
 
   if (options.uninstall && !options.dryRun) {
     // Remove the folders the Clinic left empty, up to (never including) dest.
-    const dirs = [...new Set(files.map((f) => path.dirname(f.target)))].sort((x, y) => y.length - x.length);
+    const dirs = [...new Set([...files.map((f) => f.target), ...retired].map((file) => path.dirname(file)))].sort((x, y) => y.length - x.length);
     for (let dir of dirs) {
       while (dir.startsWith(dest + path.sep) && fs.existsSync(dir) && fs.readdirSync(dir).length === 0) {
         fs.rmdirSync(dir);

@@ -4,7 +4,6 @@ description: "The Project Nutritionist, a Code Clinic practitioner in plan mode 
 tools: ['read', 'search']
 user-invocable: true
 disable-model-invocation: true
-infer: false
 ---
 <!-- Generated from core/agents/nutritionist.md by scripts/build.mjs. Edit the source, then run `node scripts/build.mjs`. -->
 

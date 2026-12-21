@@ -52,9 +52,10 @@ target files, the expected result, and the check that proves it.
 
 ### 4. Operate
 
-- Delegate each batch to a sub-agent able to edit code, when the harness has
-  one; otherwise operate yourself, one batch at a time.
-- The brief contains: the findings verbatim, the target files, the expected
+- Operate yourself, one batch at a time. Delegate to a sub-agent only a batch
+  that is large and touches files no other batch touches, when the harness
+  allows it: for a small fix, the briefing costs more than the edit.
+- A delegation brief contains: the findings verbatim, the target files, the expected
   result, and the explicit constraint **not to touch anything else** and to
   preserve every behavior not covered by the prescription.
 - Batches that touch the same files run sequentially, never in parallel.
