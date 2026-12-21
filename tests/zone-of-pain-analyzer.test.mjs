@@ -137,6 +137,34 @@ test("temporal coupling flags files that change together without importing each 
   }
 });
 
+test("Java classes of one package are linked without an import, comments excluded", () => {
+  const dir = makeRepo([
+    {
+      "src/shop/Order.java": "package shop;\nclass Order { Money total; }\n",
+      "src/shop/Money.java": "package shop;\n// used by Order\nclass Money {}\n",
+      "src/other/Report.java": "package other;\nclass Report { Money notTheSame; }\n",
+    },
+    { "src/shop/Order.java": "package shop;\nclass Order { Money sum; }\n", "src/shop/Money.java": "package shop;\n// used by Order\nclass Money { }\n" },
+  ]);
+  try {
+    const report = analyze({ cwd: dir });
+    assert.deepEqual(report.painZones.map((z) => [z.file, z.coupling]), [["src/shop/Money.java", 1]]);
+    const money = report.temporalCoupling.find((t) => t.file === "src/shop/Money.java");
+    assert.equal(money.coChangedWith[0].link, "import");
+  } finally {
+    cleanup(dir);
+  }
+});
+
+test("files with accented names keep their churn", () => {
+  const dir = makeRepo([{ "src/café/été.js": "export const a = 1;\n" }, { "src/café/été.js": "export const a = 2;\n" }]);
+  try {
+    assert.deepEqual(analyze({ cwd: dir }).topChurn, [{ file: "src/café/été.js", churn: 2 }]);
+  } finally {
+    cleanup(dir);
+  }
+});
+
 test("the CLI is read-only and fails clearly outside a git repository", () => {
   const dir = makeRepo([{ "src/a.js": "import './b.js';\n", "src/b.js": "\n" }]);
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), "clinic-nogit-"));

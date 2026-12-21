@@ -5,7 +5,6 @@ tools: ['read', 'search', 'execute', 'agent']
 agents: ['therapist', 'diagnostician']
 user-invocable: true
 disable-model-invocation: true
-infer: false
 ---
 
 Read `.github/skills/checkup/SKILL.md` and apply it in full to the scope you

@@ -21,7 +21,7 @@ model never picks a Clinic agent on its own. Diagnostic agents get `read` and
 `search` tools, plus `execute` when their protocol runs read-only commands;
 only `surgeon` gets `edit`. No model is forced: agents inherit the session's.
 
-In the Copilot application, the extension registers the same four commands,
+In the Copilot application, the extension registers the same three commands,
 the `clinic_checkup`, `clinic_security_checkup` and `clinic_intensive_care`
 tools for hosts without native commands, and the practitioners as subagents.
 Its `onUserPromptSubmitted` hook is a compatibility bridge for older CLI

@@ -1,19 +1,13 @@
 ---
 description: "Code Clinic security checkup: the Immunologist reviews a change for threats an attacker can actually reach, each finding with an attack path. Read-only."
-agent: immunologist
-subtask: true
+agent: build
 ---
 
 # 🦠 Code Clinic security checkup
 
-Apply the `immunologist` skill in full on the requested scope: `$ARGUMENTS`.
+Load the `security-checkup` skill with the skill tool and apply it in full.
 
-- Empty: the uncommitted changes (`git diff HEAD`).
-- `<path>`: those files as they are.
-- `branch:<name>`: `git diff <base>...<name>`, with the base from
-  `git symbolic-ref --short refs/remotes/origin/HEAD` (else `main`, else
-  `master`). If the branch is missing or the diff is empty, say so and stop.
+**Scope requested:** `$ARGUMENTS` (empty: the current session's work, else the uncommitted changes).
 
-Never modify code. If the user wants findings treated, the report is a
-prescription for the `surgeon`: the user approves all `X` findings or a subset
-by ID.
+Never modify code during a security checkup, even though this command runs
+under the build agent.

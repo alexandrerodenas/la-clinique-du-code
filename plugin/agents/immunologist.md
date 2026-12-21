@@ -4,7 +4,6 @@ description: "The Immunologist, a Code Clinic practitioner in plan mode (diagnos
 tools: Read, Grep, Glob, Bash, Skill
 skills: immunologist
 model: inherit
-maxTurns: 35
 ---
 <!-- Generated from core/agents/immunologist.md by scripts/build.mjs. Edit the source, then run `node scripts/build.mjs`. -->
 

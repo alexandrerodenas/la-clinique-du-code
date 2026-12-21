@@ -1,6 +1,7 @@
 ---
 name: intensive-care
 description: The Code Clinic intensive care loop. Alternates read-only checkups with Surgeon operations on actionable 🔴 CRITICAL and 🟠 IMPORTANT findings only, and stops as soon as none remain, on failure, refusal or lack of progress, or at the 10-pass safety cap. Use only when the user explicitly runs /intensive-care.
+argument-hint: "[path… | branch:<name>]"
 ---
 
 # Intensive care
@@ -15,7 +16,9 @@ without asking in between, so its guardrails are strict.
   automatic next step and never start it yourself.
 - **Scope**: resolve it exactly as the `checkup` protocol does (empty =
   current session's work or uncommitted changes; `<path>`; `branch:<name>`),
-  then keep it identical for every pass.
+  then keep it identical for every pass. The Surgeon edits the working tree, so
+  `branch:<name>` requires that branch to be checked out: if it is not, ask the
+  user to check it out and stop.
 - **Consent**: launching the command is consent to operate on the 🔴/🟠
   findings of each pass, within that scope. It never authorizes widening the
   scope, treating 🟡/🔵 findings, or opportunistic changes.
@@ -51,6 +54,8 @@ At pass 10, stop regardless and list the unresolved 🔴/🟠 findings. Ten is a
 safety cap, not a target: most patients leave after one or two passes.
 
 ## Final report
+
+Write it in the user's language.
 
 ```text
 ## 🏥 Intensive care report

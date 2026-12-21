@@ -18,7 +18,9 @@ node scripts/install.mjs claude            # --dest <dir>, --dry-run, --uninstal
 |---|---|
 | `~/.claude/skills/<name>/SKILL.md` (+ the zone-of-pain analyzer) | `plugin/skills/` |
 | `~/.claude/agents/<name>.md` | `plugin/agents/` |
-| `~/.claude/commands/<name>.md` | `plugin/commands/` |
 
 `install.ps1` is a PowerShell wrapper around the same command. Do not combine
-the manual install with the plugin. No `CLAUDE.md` block is required.
+the manual install with the plugin. Commands shipped by versions before 1.2.0 in
+`~/.claude/commands/` are removed: the skills replace them. With this install,
+`/checkup` still runs Claude Code's own `/doctor`: ask for "a Clinic checkup" in
+words. No `CLAUDE.md` block is required.

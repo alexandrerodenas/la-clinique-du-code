@@ -9,6 +9,11 @@ Copilot). Each one takes an optional scope:
 | `src/billing` (one or more paths) | those files, as they are |
 | `branch:feature/x` | the branch's diff against the default branch (`origin/HEAD`, else `main`, else `master`) — the branch must exist locally |
 
+In Claude Code, type the full name, for example
+`/la-clinique-du-code:checkup`: the short `/checkup` is taken by Claude Code
+itself, where it is an alias of `/doctor`. You can also ask in words ("run a
+Clinic checkup on src/billing"). OpenCode and Copilot use the short names below.
+
 ## `/checkup` — the general practitioner
 
 ```bash

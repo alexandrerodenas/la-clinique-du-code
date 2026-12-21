@@ -1,14 +1,39 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
+
+### Fixed
+- Claude Code: `checkup` and `intensive-care` existed both as a command and as a
+  skill. The command hid the skill it asked to load, so the protocol was never
+  read. The orchestration skills are now the commands; `plugin/commands/` is gone.
+- Claude Code: the docs said to type `/checkup`, which runs Claude Code's own
+  `/doctor`. They now give `/la-clinique-du-code:checkup`.
+- The rules added after 1.1.0 (below) did not reach plugin users, because the
+  version had not changed. A test now rejects an `Unreleased` section.
+- `/security-checkup` missed new, untracked files (`git diff HEAD` only).
+- `branch:<name>` on a branch that is not checked out reviewed the wrong files.
+- Copilot: intensive care relied on nested subagents, off by default in VS Code.
+- The manual installer removes the Clinic's files that are no longer shipped.
+
+### Changed
+- Practitioners report every finding with a confidence level, without a quota
+  (was 10 for the Therapist, 8 for the Immunologist); the checkup rereads the 🔴
+  and low-confidence ones. The Immunologist lists unconfirmed leads separately.
+- The Surgeon operates itself and delegates only large independent batches.
+- Reports are in the user's language; the Copilot extension no longer forces French.
+- New portable `security-checkup` protocol, shared by the three adapters.
+- Removed the deprecated `infer` field from Copilot agents and the 35-turn limit
+  of the Immunologist.
+
+### Zone-of-pain analyzer 4.1
+- Java, Kotlin and Scala classes of one package that use each other without an
+  import now count as coupled (they were reported as hidden coupling).
+- Files with accented names are counted (git escaped their paths).
 
 ### Removed
 - The `/soins-intensifs` alias (Claude Code, OpenCode and Copilot command,
   prompt and extension entries). Use `/intensive-care`, consistent with
-  `/checkup` and `/security-checkup`. The installer does not prune files it no
-  longer ships: after a manual install, delete `commands/soins-intensifs.md`
-  (Claude Code, OpenCode) or `.github/prompts/soins-intensifs.prompt.md`
-  (Copilot) by hand.
+  `/checkup` and `/security-checkup`.
 
 ### Protocols
 - Code Therapist: new *Mutation rules*, cited by ID in findings, each with its

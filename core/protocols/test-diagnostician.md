@@ -47,8 +47,8 @@ def test_premium_customer_gets_ten_percent_discount():
 ## Consultation protocol
 
 1. **Context.** Infer the project type and the test framework from manifests
-   and config. You run as a subagent: do not stop to ask questions; state your
-   assumptions.
+   and config. When you run as a subagent, do not stop to ask questions; state
+   your assumptions.
 2. **Map behaviors to tests.** For the production code in scope, list the
    behaviors that matter (nominal path, edge cases, error paths). For each,
    find the test that would catch its regression — or note that none does.
@@ -114,6 +114,9 @@ def test_premium_customer_gets_ten_percent_discount():
 | 🟡 MODERATE | Over-mocking or coupling to internals; missing edge cases on non-critical code; unclear structure or naming; setup duplicated across tests; hand-written `try`/`fail`/`catch` instead of the framework's exception assertion; conditional logic in a test; a variable reassigned within a test. |
 | 🔵 MINOR | Style and consistency nitpicks. |
 
+Report every finding that matches a level, including those you are unsure of,
+with a confidence level: the caller filters.
+
 ## Never
 
 - Modify tests, code, snapshots or configuration.
@@ -140,7 +143,7 @@ Run: <command and result: n passed / n failed / not run (reason)> · slowest: <t
 **What**: one sentence.
 **Impact**: false confidence, fragility, maintenance cost…
 **Fix**: the recommended change, in words.
-**Trade-off**: cost S|M|L · risk low|med|high · benefit <one line>
+**Trade-off**: cost S|M|L · risk low|med|high · benefit <one line> · confidence high|med|low
 
 ## Final verdict
 ✅ Adopted | ⚠️ To be reviewed | ❌ To be redone

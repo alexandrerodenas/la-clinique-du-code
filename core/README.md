@@ -8,6 +8,7 @@ core/
 ├── clinic-principles.md   the shared contract: rules, severity scale, finding format
 ├── protocols/             one skill per file — the source of truth
 │   ├── checkup.md             orchestration: Therapist + Diagnostician, one report
+│   ├── security-checkup.md    orchestration: Immunologist on a change
 │   ├── intensive-care.md      orchestration: checkup ⇄ Surgeon on 🔴/🟠 only
 │   ├── code-therapist.md      🧠 code quality, architecture, spec compliance
 │   ├── test-diagnostician.md  🔬 tests
@@ -36,8 +37,10 @@ each agent in the native format of Claude Code, OpenCode and GitHub Copilot
 (tools and permissions derived from its access level). Generated files carry
 a header saying so; CI fails if they drift from `core/`.
 
-Commands (`/checkup`, `/intensive-care`, `/security-checkup`) are thin, hand-written per adapter: each one loads a
-protocol and adds only the harness-specific delegation details.
+In Claude Code the three orchestration skills **are** the commands. Never add a
+`plugin/commands/` file with the name of a skill: it hides the skill, and the
+protocol is no longer loaded. OpenCode and Copilot need thin, hand-written
+commands that load the protocol.
 
 ## Guarantees the orchestrator must keep
 

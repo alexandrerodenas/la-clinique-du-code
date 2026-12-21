@@ -26,8 +26,14 @@ claude plugin install la-clinique-du-code@la-clinique-du-code
 ```
 
 Restart Claude Code. Update later with `claude plugin update la-clinique-du-code`.
-The plugin provides the 8 skills, the 6 practitioner subagents and the
-`/checkup`, `/security-checkup` and `/intensive-care` commands. See [`plugin/README.md`](../plugin/README.md).
+The plugin provides the 9 skills, three of which are the commands, and the 6
+practitioner subagents.
+
+In Claude Code, type the full name, for example
+`/la-clinique-du-code:checkup`: the short `/checkup` is taken by Claude Code
+itself, where it is an alias of `/doctor`. You can also ask in words ("run a
+Clinic checkup on src/billing").
+ See [`plugin/README.md`](../plugin/README.md).
 
 ### Manual install
 
@@ -64,7 +70,7 @@ node scripts/install.mjs copilot --project /path/to/your/project
 
 This writes, in the target project:
 
-- `.github/skills/` — the 8 protocols;
+- `.github/skills/` — the 9 protocols;
 - `.github/agents/` — the 6 practitioners plus the `checkup`,
   `intensive-care` and `security-checkup` coordinators;
 - `.github/prompts/` — `/checkup`, `/security-checkup`, `/intensive-care`;
